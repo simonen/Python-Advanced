@@ -1,4 +1,4 @@
-def even_odd_filter(**kwargs):
+def even_odd_filter(**kwargs) -> dict:
     funcs = {"even": lambda x: x % 2 == 0, "odd": lambda x: x % 2 != 0}
     dic = {k: list(filter(funcs[k], v)) for k, v in kwargs.items()}
     return {k: v for k, v in sorted(dic.items(), key=lambda x: -len(x[1]))}
