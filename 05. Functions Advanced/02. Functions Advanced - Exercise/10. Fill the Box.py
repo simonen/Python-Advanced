@@ -1,12 +1,11 @@
-def fill_the_box(*args):
-    items = [a for a in args if a !="Finish"]
+def fill_the_box(*args) -> str:
+    finish_index = args.index("Finish")
+    items = [args[i] for i in range(finish_index)]
     b_h, b_l, b_w, *cubes = items
     box_vol = b_h * b_l * b_w
-    for cube in cubes:
-        box_vol -= cube
-
+    box_vol -= sum(cubes)
     if box_vol >= 0:
-        return f"There is free space in the box_vol. You could put {box_vol} more cubes."
+        return f"There is free space in the box. You could put {box_vol} more cubes."
     return f"No more free space! You have {-box_vol} more cubes."
 
 
