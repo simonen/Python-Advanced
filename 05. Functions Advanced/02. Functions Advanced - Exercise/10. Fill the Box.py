@@ -1,19 +1,13 @@
-def fill_the_box(height, length, width, *cubes):
-    box_vol = height * length * width
-    cubes = list(cubes)
-    while cubes[0] != "Finish":
-        if cubes[0] > box_vol:
-            cubes[0] -= box_vol
-            box_vol = 0
-            break
-
-        cube = cubes.pop(0)
+def fill_the_box(*args):
+    items = [a for a in args if a !="Finish"]
+    b_h, b_l, b_w, *cubes = items
+    box_vol = b_h * b_l * b_w
+    for cube in cubes:
         box_vol -= cube
 
-    if box_vol > 0:
-        return f"There is free space in the box. You could put {box_vol} more cubes."
-
-    return f"No more free space! You have {sum(x for x in cubes if isinstance(x, int))} more cubes."
+    if box_vol >= 0:
+        return f"There is free space in the box_vol. You could put {box_vol} more cubes."
+    return f"No more free space! You have {-box_vol} more cubes."
 
 
 print(fill_the_box(2, 8, 2, 2, 1, 7, 3, 1, 5, "Finish"))
