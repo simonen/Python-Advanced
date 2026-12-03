@@ -1,29 +1,41 @@
-size = 6
-matrix = [[j for j in input().split()] for i in range(size)]
+import re
 
-col_sum = 0
-prize_won = ''
-prize = {
-    range(100, 200): 'Football',
-    range(200, 300): 'Teddy Bear',
-    range(300, 10000000): 'Lego Construction Set'
-}
+SIZE = 6
+MAX_CELL_SIZE = 30
+MAX_THROWS = 3
+PRIZES = (
+    ("Football", 100, 199),
+    ("Teddy Bear", 200, 299),
+    ("Lego Construction Set", 300, MAX_CELL_SIZE * MAX_THROWS * (SIZE - 1))
+)
 
-for i in range(3):
-    tuple_elements = input().strip("()").split(",")
-    row, col = map(int, tuple_elements)
-    if row not in range(size) or col not in range(size):
-        continue
-    if matrix[row][col] == "B":
-        matrix[row][col] = 0
-        for j in range(size):
-            points = int(matrix[j][col])
-            col_sum += points
+def column_sum(grid: list, x: int, y: int) -> int:
+    rows = len(grid)
+    return sum(int(grid[row][y]) for row in range(rows) if row != x)
 
-for points, item in prize.items():
-    if col_sum in points:
-        prize_won = item
-        print(f"Good job! You scored {col_sum} points, and you've won {item}.")
-        break
+def collect_prize(points: int) -> str | None:
+    for name, low, high in PRIZES:
+        if low <= points <= high:
+            return name
+    return None
+
+
+matrix = [input().split() for _ in range(SIZE)]
+buckets = {(i, j) for i in range(SIZE) for j in range(SIZE) if matrix[i][j] == "B"}
+lowest_score = PRIZES[0][1]
+score = 0
+
+for _ in range(MAX_THROWS):
+    coord_x, coord_y = map(int, re.findall(r"\d+", input()))
+    if (coord_x, coord_y) in buckets:
+        buckets.discard((coord_x, coord_y))
+        score += column_sum(matrix, coord_x, coord_y)
+
+
+prize = collect_prize(score)
+if prize:
+    res = f"Good job! You scored {score} points, and you've won {prize}."
 else:
-    print(f"Sorry! You need {100 - col_sum} points more to win a prize.")
+    res = f"Sorry! You need {lowest_score - score} points more to win a prize."
+
+print(res)
