@@ -1,46 +1,49 @@
+from collections import deque
+
+
+GIFTS = (
+    ("Gemstone", 100, 199),
+    ("Porcelain Sculpture", 200, 299),
+    ("Gold", 300, 399),
+    ("Diamond Jewellery", 400, 499)
+)
+
+SUCCESS_PAIRS = (("Gemstone", "Porcelain Sculpture"), ("Gold", "Diamond Jewellery"))
+
+
+def find_gift(resources) -> str | None:
+    for name, low, high in GIFTS:
+        if low <= resources <= high:
+            return name
+    return None
+
+
 materials = list(map(int, input().split()))
-magic = list(map(int, input().split()))
+magic_levels = deque(map(int, input().split()))
+crafted = {}
 
-items = {
-    range(100, 200): 'Gemstone',
-    range(200, 300): 'Porcelain Sculpture',
-    range(300, 400): 'Gold',
-    range(400, 500): 'Diamond Jewellery',
-}
-
-crafted = {'Gemstone': 0,
-           'Porcelain Sculpture': 0,
-           'Gold': 0,
-           'Diamond Jewellery': 0
-           }
-
-while materials and magic:
-    mat = materials.pop()
-    energy = magic.pop(0)
-    product = mat + energy
-    if product < 100:
-        if product % 2 == 0:
-            product = 2 * mat + 3 * energy
+while materials and magic_levels:
+    material = materials.pop()
+    magic = magic_levels.popleft()
+    total = material + magic
+    if total < 100:
+        if total % 2 == 0:
+            total = material * 2 + magic * 3
         else:
-            product *= 2
-    elif product > 499:
-        product //= 2
-    for k, item in items.items():
-        if product in k:
-            crafted[item] += 1
-            break
+            total *= 2
+    if total > 499:
+        total /= 2
 
-if (crafted['Gemstone'] > 0 and crafted['Porcelain Sculpture'] > 0) or \
-        (crafted['Gold'] > 0 and crafted['Diamond Jewellery'] > 0):
-    print("The wedding presents are made!")
-else:
-    print("Aladdin does not have enough wedding presents.")
+    gift = find_gift(total)
+    crafted[gift] = crafted.get(gift, 0) + 1
+
+pair = any(first in crafted and second in crafted for first, second in SUCCESS_PAIRS)
+res = ["The wedding presents are made!" if pair else "Aladdin does not have enough wedding presents."]
 
 if materials:
-    print('Materials left:', ', '.join(map(str, materials)))
-if magic:
-    print('Magic left:', ', '.join(map(str, magic)))
+    res.append(f"Materials left: {', '.join(str(x) for x in materials)}")
+if magic_levels:
+    res.append(f"Magic left: {', '.join(str(x) for x in magic_levels)}")
 
-for item, quant in sorted(crafted.items()):
-    if quant > 0:
-        print(f"{item}: {quant}")
+res.extend(f"{present}: {count}" for present, count in sorted(crafted.items()))
+print('\n'.join(res))
