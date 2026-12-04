@@ -9,6 +9,7 @@ PRIZES = (
     ("Lego Construction Set", 300, MAX_CELL_SIZE * MAX_THROWS * (SIZE - 1))
 )
 
+
 def column_sum(grid: list, x: int, y: int) -> int:
     rows = len(grid)
     return sum(int(grid[row][y]) for row in range(rows) if row != x)
@@ -30,7 +31,6 @@ for _ in range(MAX_THROWS):
     if (coord_x, coord_y) in buckets:
         buckets.discard((coord_x, coord_y))
         score += column_sum(matrix, coord_x, coord_y)
-
 
 prize = collect_prize(score)
 if prize:
