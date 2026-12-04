@@ -3,12 +3,12 @@ DELTAS = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1), "top_
           "top_right": (-1, 1), "bottom_left": (1, -1), "bottom_right": (1, 1)}
 
 
-def step(x: int, y: int, direction):
+def step(x: int, y: int, direction: str) -> tuple[int, int]:
     d_x, d_y = DELTAS[direction]
     return x + d_x, y + d_y
 
 
-def in_bounds(x:int , y: int):
+def in_bounds(x:int , y: int) -> bool:
     return 0 <= x < SIZE and 0 <= y < SIZE
 
 
