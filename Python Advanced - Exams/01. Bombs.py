@@ -1,45 +1,37 @@
-effects = list(map(int, input().split(", ")))
+from collections import deque
+
+
+BOMBS = {40: "Datura Bombs", 60: "Cherry Bombs", 120: "Smoke Decoy Bombs"}
+REQUIRED = 3
+
+
+def describe(label: str, items: list[int] | deque[int]) -> str:
+    return f"{label}: {', '.join(str(x) for x in items)}" or 'empty'
+
+
+effects = deque(map(int, input().split(", ")))
 casings = list(map(int, input().split(", ")))
-
-crafted_bombs = {
-    'Datura Bombs': 0,
-    'Cherry Bombs': 0,
-    'Smoke Decoy Bombs': 0,
-}
-
-bombs = {
-    40: 'Datura Bombs',
-    60: 'Cherry Bombs',
-    120: 'Smoke Decoy Bombs',
-}
+pouch = {name: 0 for name in sorted(BOMBS.values())}
+filled = False
 
 while effects and casings:
-    effect = effects.pop(0)
-    casing = casings.pop()
-
-    if effect + casing in bombs:
-        crafted_bombs[bombs[effect + casing]] += 1
+    bomb = BOMBS.get(effects[0] + casings[-1])
+    if bomb:
+        pouch[bomb] += 1
+        effects.popleft()
+        casings.pop()
+        filled = all(count >= REQUIRED for count in pouch.values())
+        if filled:
+            break
     else:
-        casing -= 5
-        casings.append(casing)
-        effects.insert(0, effect)
+        casings[-1] -= 5
 
-    if all(v >= 3 for v in crafted_bombs.values()):
-        print("Bene! You have successfully filled the bomb pouch!")
-        break
+if filled:
+    header = "Bene! You have successfully filled the bomb pouch!"
 else:
-    print("You don't have enough materials to fill the bomb pouch.")
+    header = "You don't have enough materials to fill the bomb pouch."
 
-if effects:
-    print(f"Bomb Effects: {', '.join(map(str, effects))}")
-else:
-    print("Bomb Effects: empty")
+res = [header, describe("Bomb Effects", effects), describe("Bomb Casings", casings)]
+res.extend(f"{b_name}: {count}" for b_name, count in pouch.items())
 
-if casings:
-    print(f"Bomb Casings: {', '.join(map(str, casings))}")
-else:
-    print("Bomb Casings: empty")
-
-
-for bomb, quant in sorted(crafted_bombs.items()):
-    print(f"{bomb}: {quant}")
+print('\n'.join(res))
