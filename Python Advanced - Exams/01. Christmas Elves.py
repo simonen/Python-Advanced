@@ -1,0 +1,45 @@
+from collections import deque
+
+
+MIN_ENERGY = 5
+
+elves = deque(map(int, input().split()))
+materials = list(map(int, input().split()))
+
+energy_used = 0
+turn = 0
+crafted_toys = 0
+
+while elves and materials:
+    elf = elves.popleft()
+    if elf < MIN_ENERGY:
+        continue
+
+    turn += 1
+    is_third = (turn % 3 == 0)
+    is_fifth = (turn % 5 == 0)
+    needed_energy = materials[-1] * 2 if is_third else materials[-1]
+    if elf < needed_energy:
+        elves.append(elf * 2)
+        continue
+
+    materials.pop()
+    cookies = 0 if is_fifth else 1
+    new_toys = 2 if is_third else 1
+    if is_fifth:
+        new_toys = 0
+
+    energy_used += needed_energy
+    crafted_toys += new_toys
+    elf -= needed_energy
+    elf += cookies
+    elves.append(elf)
+
+
+res = [f"Toys: {crafted_toys}", f"Energy: {energy_used}"]
+if elves:
+    res.append(f"Elves left: {', '.join(str(x) for x in elves)}")
+if materials:
+    res.append(f"Boxes left: {', '.join(str(x) for x in materials)}")
+
+print('\n'.join(res))
