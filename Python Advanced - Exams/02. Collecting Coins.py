@@ -1,6 +1,6 @@
 DELTAS = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
 
-def step(x: int, y: int, direction: str, grid_size) -> tuple[int, int]:
+def step(x: int, y: int, direction: str, grid_size: int) -> tuple[int, int]:
     d_x, d_y = DELTAS[direction]
     return (x + d_x) % grid_size, (y + d_y) % grid_size
 
