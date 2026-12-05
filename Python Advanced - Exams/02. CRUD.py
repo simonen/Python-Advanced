@@ -1,39 +1,35 @@
-size = 6
-matrix = [[j for j in input().split()] for i in range(size)]
+import re
 
-movement = {
-    'up': lambda x, y: (x - 1, y),
-    'down': lambda x, y: (x + 1, y),
-    'left': lambda x, y: (x, y - 1),
-    'right': lambda x, y: (x, y + 1)
-}
+SIZE = 6
+DELTAS = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
 
-commands = {
-    'Create': lambda c, v: (v if c == '.' else c),
-    'Update': lambda c, v: (v if c != '.' else c),
-    'Delete': lambda c, v: ('.' if c != '.' else c),
-}
+def step(x: int, y: int, direct: str) -> tuple[int, int]:
+    dx, dy = DELTAS[direct]
+    return x + dx, y + dy
 
-position_tup = list(input())
-pos_numbers = [int(x) for x in position_tup if x.isdigit()]
-pos_x, pos_y = pos_numbers
 
-command = input()
-while command != 'Stop':
-    command = command.split(", ")
-    action, direction = command[0], command[1]
-    p_x, p_y = movement[direction](pos_x, pos_y)
-    value = command[2] if len(command) == 3 else None
+matrix = [input().split() for _ in range(SIZE)]
+s_x, s_y = map(int, re.findall(r"\d+", input()))
 
-    if action == 'Read':
-        if matrix[p_x][p_y] != '.':
-            print(matrix[p_x][p_y])
-    else:
-        matrix[p_x][p_y] = commands[action](matrix[p_x][p_y], value)
+while True:
+    command = input().split(", ")
+    if command[0] == "Stop":
+        break
 
-    pos_x, pos_y = p_x, p_y
+    action, direction, *value = command
+    n_x, n_y = step(s_x, s_y, direction)
+    empty = matrix[n_x][n_y] == "."
+    if action == "Create" and empty:
+        matrix[n_x][n_y] = value[0]
+    elif not empty:
+        if action == "Update":
+            matrix[n_x][n_y] = value[0]
+        elif action == "Delete":
+            matrix[n_x][n_y] = "."
+        elif action == "Read":
+            print(matrix[n_x][n_y])
 
-    command = input()
+    s_x, s_y = (n_x, n_y)
 
-for i in matrix:
-    print(*i)
+for row in matrix:
+    print(*row)
