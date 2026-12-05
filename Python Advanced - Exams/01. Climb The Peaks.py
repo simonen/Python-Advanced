@@ -1,29 +1,31 @@
+from collections import deque
+
+
+DAYS = 7
+PEAKS = {"Vihren": 80, "Kutelo": 90, "Banski Suhodol": 100, "Polezhan": 60, "Kamenitza": 70}
+
 food = list(map(int, input().split(", ")))
-stamina = list(map(int, input().split(", ")))
+stamina = deque(map(int, input().split(", ")))
 
+peaks_to_conquer = deque(PEAKS.items())
+days_left = DAYS
 conquered = []
-days = 7
-peaks = [
-    ('Vihren', 80),
-    ('Kutelo', 90),
-    ('Banski Suhodol', 100),
-    ('Polezhan', 60),
-    ('Kamenitza', 70),
-]
 
-while days and peaks and food:
-    portion = food.pop()
-    stam = stamina.pop(0)
-    if portion + stam >= peaks[0][1]:
-        peak = peaks.pop(0)
-        conquered.append(peak[0])
+while days_left and peaks_to_conquer:
+    name, difficulty = peaks_to_conquer[0]
+    if food.pop() + stamina.popleft() >= difficulty:
+        peaks_to_conquer.popleft()
+        conquered.append(name)
+    days_left -= 1
 
-    days -= 1
-
-if peaks:
-    print('Alex failed! He has to organize his journey better next time -> @PIRINWINS')
+if not peaks_to_conquer:
+    header = "Alex did it! He climbed all top five Pirin peaks in one week -> @FIVEinAWEEK"
 else:
-    print('Alex did it! He climbed all top five Pirin peaks in one week -> @FIVEinAWEEK')
+    header = "Alex failed! He has to organize his journey better next time -> @PIRINWINS"
 
+res = [header]
 if conquered:
-    print('Conquered peaks:', *conquered, sep='\n')
+    res.append("Conquered peaks:")
+    res.extend(conquered)
+
+print("\n".join(res))
