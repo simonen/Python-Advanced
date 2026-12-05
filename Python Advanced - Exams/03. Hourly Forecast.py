@@ -1,28 +1,15 @@
+ORDER = {"Rainy": 2, "Cloudy": 1, "Sunny": 0}
+
+
 def forecast(*args):
-    book = {'Sunny': [], 'Cloudy': [], 'Rainy': []}
-    for city, weather in args:
-        book[weather].append(city)
-
-    locations = []
-    weathers = []
-    res = []
-
-    for weather, location in book.items():
-        locations.append(sorted(location))
-        weathers.append(weather)
-
-    for i in range(3):
-        for city in locations[i]:
-            res.append(f"{city} - {weathers[i]}")
-
-    return "\n".join(res)
+    by_weather =  sorted(args, key=lambda x: (ORDER[x[1]], x[0]))
+    return "\n".join(f"{city} - {weather}" for city, weather in by_weather)
 
 
 print(forecast(
     ("Sofia", "Sunny"),
     ("London", "Cloudy"),
     ("New York", "Sunny")))
-
 
 print(forecast(
     ("Beijing", "Sunny"),
