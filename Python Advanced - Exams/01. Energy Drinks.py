@@ -1,23 +1,32 @@
-caffeine = list(map(int, input().split(", ")))
-drinks = list(map(int, input().split(", ")))
+from collections import deque
 
-total_intake = 0
-max_intake = 300
 
-while caffeine and drinks:
-    caffe = caffeine.pop()
-    drink = drinks.pop(0)
-    intake = caffe * drink
-    if intake <= max_intake - total_intake:
-        total_intake += intake
-    else:
+MAX_INTAKE = 300 # mg/night
+CAFF_REDUCE = 30
+
+caffeine_mg = list(map(int, input().split(", ")))
+drinks = deque(map(int, input().split(", ")))
+
+total_caff_intake = 0
+
+while caffeine_mg and drinks:
+    caffeine = caffeine_mg.pop()
+    drink = drinks.popleft()
+    intake = caffeine * drink 
+    if intake + total_caff_intake > MAX_INTAKE:
         drinks.append(drink)
-        if total_intake >= 30:
-            total_intake -= 30
+        total_caff_intake -= CAFF_REDUCE
+        total_caffeine_taken = max(0, total_caff_intake)
+    else:
+        total_caff_intake += intake
 
+
+res = []
 if drinks:
-    print(f"Drinks left: {', '.join(map(str, drinks))}")
+    res.append(f"Drinks left: {', '.join(str(x) for x in drinks)}")
 else:
-    print("At least Stamat wasn't exceeding the maximum caffeine.")
+    res.append("At least Stamat wasn't exceeding the maximum caffeine.")
 
-print(f"Stamat is going to sleep with {total_intake} mg caffeine.")
+res.append(f"Stamat is going to sleep with {total_caff_intake} mg caffeine.")
+
+print('\n'.join(res))
