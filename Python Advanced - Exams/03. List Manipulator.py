@@ -1,25 +1,15 @@
-def list_manipulator(numbers, command, position, *nums):
-    res = numbers
-    if command == 'add' and position == "beginning":
-        res = list(nums) + res
-    elif command == "add" and position == "end":
-        res.extend(nums)
-
-    elif command == "remove" and position == "beginning":
-        if nums:
-            begin = nums[0]
-            res = res[begin:]
-        else:
-            res.pop(0)
-
-    elif command == "remove" and position == "end":
-        if nums:
-            begin = nums[0]
-            res = res[:-begin]
-        else:
-            res.pop()
-
-    return res
+def list_manipulator(nums: list[int], *args) -> list:
+    action, position, *rest = args
+    count = rest[0] if rest else 1
+    if action == "add":
+        if position == "beginning":
+            return [*rest, *nums]
+        return [*nums, *rest]
+    elif action == "remove":
+        if position == "beginning":
+            return nums[count:]
+        return nums[:max(0, len(nums) - count)]
+    return [*nums]
 
 
 print(list_manipulator([1, 2, 3], "remove", "end"))
