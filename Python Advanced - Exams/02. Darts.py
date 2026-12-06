@@ -1,38 +1,41 @@
-size = 7
-p1, p2 = input().split(", ")
-matrix = [[j for j in input().split()] for i in range(size)]
+import re
 
-hit_func = {
-    "D": lambda x, y: sum([int(matrix[0][y]), int(matrix[6][y]), int(matrix[x][0]), int(matrix[x][6])]) * 2,
-    "T": lambda x, y: sum([int(matrix[0][y]), int(matrix[6][y]), int(matrix[x][0]), int(matrix[x][6])]) * 3,
-    'B': lambda x, y: 501
-}
 
-player = [p1, p2]
-player_score = [501, 501]
-turn = [0, 0]
+SIZE = 7
+START_SCORE = 501
+DT_MULTIPLIERS = {"D": 2, "T": 3}
+
+def calculate_score(grid: list, x: int, y: int):
+    boundary_positions = ((0, y), (SIZE - 1, y), (x, 0), (x, SIZE - 1))
+    cell = grid[x][y]
+    if cell not in ["D", "T"]:
+        return int(cell)
+    boundary_sum = sum(int(grid[r][c]) for r, c in boundary_positions)
+    return boundary_sum * DT_MULTIPLIERS[cell]
+
+
+players = [input(), input()]
+matrix = [input().split() for _ in range(SIZE)]
+
+turn = 0
+throws = [0, 0]
+players_score = [START_SCORE, START_SCORE]
 
 while True:
-    turn[0] += 1
-    tuple_elements = input().strip("()").split(",")
-    row, col = map(int, tuple_elements)
-    score = 0
-    hit = ''
+    p_x, p_y = map(int, re.findall(r"\d+", input()))
+    who = turn % 2
+    turn += 1
+    throws[who] += 1
+    if not (0 <= p_x < SIZE and 0 <= p_y < SIZE):
+        continue
 
-    if row in range(size) and col in range(size):
-        hit = matrix[row][col]
-
-    if hit in ['B', 'D', 'T']:
-        score = hit_func[hit](row, col)
-    elif hit.isdigit():
-        score = int(hit)
-
-    player_score[0] -= score
-
-    if player_score[0] <= 0:
-        print(f"{player[0]} won the game with {turn[0]} throws!")
+    if matrix[p_x][p_y] == "B":
         break
 
-    turn[0], turn[1] = turn[1], turn[0]
-    player[0], player[1] = player[1], player[0]
-    player_score[0], player_score[1] = player_score[1], player_score[0]
+    points = calculate_score(matrix, p_x, p_y)
+    players_score[who] -= points
+    if players_score[who] <= 0:
+        break
+
+res = f"{players[who]} won the game with {throws[who]} throws!"
+print(res)
