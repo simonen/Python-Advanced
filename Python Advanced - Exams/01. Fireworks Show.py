@@ -1,44 +1,40 @@
-effects = list(map(int, input().split(", ")))
-explosion = list(map(int, input().split(", ")))
+from collections import deque
 
-fireworks = {'Palm': 0, 'Willow': 0, 'Crossette': 0}
 
-while effects and explosion:
-    firework = effects.pop(0)
+DIV_CHECK = (("Palm Fireworks", lambda x: x % 3 == 0 and x % 5 != 0),
+             ("Willow Fireworks", lambda x: x % 5 == 0 and x % 3 != 0),
+             ("Crossette Fireworks", lambda x: x % 15 == 0))
 
-    if firework <= 0:
-        continue
+effects = deque([int(x) for x in input().split(", ") if int(x) > 0])
+powers = [x for x in map(int, input().split(", ")) if x > 0]
 
-    power = explosion.pop()
+crafted_fireworks = {"Palm Fireworks": 0, "Willow Fireworks": 0, "Crossette Fireworks": 0}
+success = False
 
-    if power <= 0:
-        effects.insert(0, firework)
-        continue
-
-    boom = firework + power
-
-    if boom % 3 == 0 and boom % 5 != 0:
-        fireworks['Palm'] += 1
-    elif boom % 5 == 0 and boom % 3 != 0:
-        fireworks['Willow'] += 1
-    elif boom % 15 == 0:
-        fireworks['Crossette'] += 1
+while effects and powers and not success:
+    effect = effects.popleft()
+    explosive_power = powers.pop()
+    firework = effect + explosive_power
+    for name, condition in DIV_CHECK:
+        if condition(firework):
+            crafted_fireworks[name] += 1
+            success = all(count >= 3 for count in crafted_fireworks.values())
+            break
     else:
-        firework -= 1
-        effects.append(firework)
-        explosion.append(power)
+        if effect > 1:
+            effects.append(effect - 1)
+        powers.append(explosive_power)
 
-    if all(v >= 3 for k, v in fireworks.items()):
-        print("Congrats! You made the perfect firework show!")
-        break
-else:
-    print("Sorry. You can't make the perfect firework show.")
 
+header = "Congrats! You made the perfect firework show!" \
+    if success else "Sorry. You can't make the perfect firework show."
+
+res = [header]
 if effects:
-    print("Firework Effects left:", ", ".join(map(str, effects)))
+    res.append(f"Firework Effects left: {', '.join(str(x) for x in effects)}")
 
-if explosion:
-    print('Explosive Power left:', ", ".join(map(str, explosion)))
+if powers:
+    res.append(f"Explosive Power left: {', '.join(str(x) for x in powers)}")
 
-for firework, quant in fireworks.items():
-    print(f"{firework} Fireworks: {quant}")
+res.extend(f"{name}: {count}" for name, count in crafted_fireworks.items())
+print('\n'.join(res))
