@@ -1,22 +1,23 @@
 from collections import deque
 
 
-DIV_CHECK = (("Palm Fireworks", lambda x: x % 3 == 0 and x % 5 != 0),
-             ("Willow Fireworks", lambda x: x % 5 == 0 and x % 3 != 0),
-             ("Crossette Fireworks", lambda x: x % 15 == 0))
+DIV_CHECK: tuple = (
+    ("Palm Fireworks", lambda x: x % 3 == 0 and x % 5 != 0),
+    ("Willow Fireworks", lambda x: x % 5 == 0 and x % 3 != 0),
+    ("Crossette Fireworks", lambda x: x % 15 == 0)
+)
 
-effects = deque([int(x) for x in input().split(", ") if int(x) > 0])
-powers = [x for x in map(int, input().split(", ")) if x > 0]
+effects: deque[int] = deque(x for x in map(int, input().split(", ")) if x > 0)
+powers: list[int] = [x for x in map(int, input().split(", ")) if x > 0]
 
-crafted_fireworks = {"Palm Fireworks": 0, "Willow Fireworks": 0, "Crossette Fireworks": 0}
-success = False
+crafted_fireworks: dict[str, int] = {"Palm Fireworks": 0, "Willow Fireworks": 0, "Crossette Fireworks": 0}
+success: bool = False
 
 while effects and powers and not success:
-    effect = effects.popleft()
-    explosive_power = powers.pop()
-    firework = effect + explosive_power
+    effect: int = effects.popleft()
+    explosive_power: int = powers.pop()
     for name, condition in DIV_CHECK:
-        if condition(firework):
+        if condition(effect + explosive_power):
             crafted_fireworks[name] += 1
             success = all(count >= 3 for count in crafted_fireworks.values())
             break
@@ -26,10 +27,10 @@ while effects and powers and not success:
         powers.append(explosive_power)
 
 
-header = "Congrats! You made the perfect firework show!" \
+header: str = "Congrats! You made the perfect firework show!" \
     if success else "Sorry. You can't make the perfect firework show."
 
-res = [header]
+res: list[str] = [header]
 if effects:
     res.append(f"Firework Effects left: {', '.join(str(x) for x in effects)}")
 
