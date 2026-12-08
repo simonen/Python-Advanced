@@ -1,35 +1,41 @@
-size = 6
-matrix = [[j for j in input().split()] for i in range(size)]
+SIZE = 6
+DELTAS = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
+DEPOSITS = {"W": "Water", "M": "Metal", "C": "Concrete"}
 
-rover_x, rover_y = next([i, j] for i in range(size) for j in range(size) if matrix[i][j] == 'E')
-directions = input().split(", ")
+def step(row: int, col: int, direction: str):
+    dx, dy = DELTAS[direction]
+    return (row + dx) % SIZE, (col + dy) % SIZE
 
-movement = {
-    'up': lambda x, y: (x - 1, y) if x - 1 in range(size) else (size - 1, y),
-    'down': lambda x, y: (x + 1, y) if x + 1 in range(size) else (0, y),
-    'left': lambda x, y: (x, y - 1) if y - 1 in range(size) else (x, size - 1),
-    'right': lambda x, y: (x, y + 1) if y + 1 in range(size) else (x, 0),
-}
 
-deposits = {
-    'C': 'Concrete',
-    'W': 'Water',
-    'M': 'Metal',
-}
-discovered = []
-for direction in directions:
-    rover_x, rover_y = movement[direction](rover_x, rover_y)
-    position = matrix[rover_x][rover_y]
+matrix = [list(input().split()) for _ in range(SIZE)]
+commands = input().split(", ")
 
-    if position == 'R':
-        print(f'Rover got broken at ({rover_x}, {rover_y})')
+rover_x, rover_y = next((i, j) for i in range(SIZE) for j in range(SIZE) if matrix[i][j] == "E")
+broken_at = None
+deposits_found_count = {"W": 0, "M": 0, "C": 0}
+deposits_log = []
+
+for command in commands:
+    next_x, next_y = step(rover_x, rover_y, command)
+    cell = matrix[next_x][next_y]
+    if cell == "R":
+        broken_at = (next_x, next_y)
         break
-    elif position in deposits:
-        print(f"{deposits[position]} deposit found at ({rover_x}, {rover_y})")
-        if deposits[position] not in discovered:
-            discovered.append(deposits[position])
 
-if len(discovered) == 3:
-    print('Area suitable to start the colony.')
+    if cell in DEPOSITS:
+        deposits_log.append((DEPOSITS[cell], (next_x, next_y)))
+        deposits_found_count[cell] += 1
+
+    rover_x, rover_y = next_x, next_y
+
+output = [f"{depo} deposit found at {coords}" for depo, coords in deposits_log]
+
+if broken_at is not None:
+    output.append(f"Rover got broken at {broken_at}")
+
+if all(deposits_found_count.values()): # 0 -> False
+    output.append("Area suitable to start the colony.")
 else:
-    print('Area not suitable to start the colony.')
+    output.append("Area not suitable to start the colony.")
+
+print("\n".join(output))
