@@ -1,44 +1,38 @@
+def leftovers(label: str, container) -> str:
+    return f"{label}: {', '.join(str(x) for x in container) or 'none'}"
+
+
 males = list(map(int, input().split()))
 females = list(map(int, input().split()))
 
 matches = 0
 
-while males and females:
-    male = males.pop()
-    female = females.pop(0)
+while females and males:
+    female = females[0]
+    male = males[-1]
 
     if male <= 0:
-        females.insert(0, female)
-        continue
-
-    if female <= 0:
-        males.append(male)
-        continue
-
-    if male % 25 == 0:
-        male = males.pop()
-        females.insert(0, female)
-        continue
-
-    if female % 25 == 0:
+        males.pop()
+    elif male % 25 == 0:
+        males.pop()
+        if males:
+            males.pop()
+    elif female <= 0:
         females.pop(0)
-        males.append(male)
-        continue
-
-    if female == male:
+    elif female % 25 == 0:
+        females.pop(0)
+        if females:
+            females.pop(0)
+    elif female == male:
         matches += 1
-    elif male != female:
-        male -= 2
-        males.append(male)
+        males.pop()
+        females.pop(0)
+    else:
+        females.pop(0)
+        males[-1] -= 2
+        if males[-1] <= 0:
+            males.pop()
 
-print(f"Matches: {matches}")
-
-if males:
-    print("Males left:", ', '.join(map(str, males[::-1])))
-else:
-    print("Males left: none")
-
-if females:
-    print("Females left:", ', '.join(map(str, females)))
-else:
-    print("Females left: none")
+header = f"Matches: {matches}"
+res = [header, leftovers("Males left", reversed(males)), leftovers("Females left", females)]
+print('\n'.join(res))
