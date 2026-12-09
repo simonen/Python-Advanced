@@ -1,4 +1,4 @@
-def get_magic_triangle(n):
+def get_magic_triangle(n: int) -> list:
     triangle = [[1], [1, 1]]
     for _ in range(n - 2):
         prev = triangle[-1]
