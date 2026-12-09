@@ -1,35 +1,20 @@
-def mine_check(t_x, t_y):
-    if t_x not in range(size) or t_y not in range(size) or (t_x, t_y) not in bomb_pos:
-        return 0
-    return 1
+import re
 
+
+DELTAS = ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1))
+
+def count_bombs(row: int, col: int, bombs_coords: set[tuple]) -> int:
+    return sum((dx + row, dy + col) in bombs_coords for dx, dy in DELTAS)
+
+def format_grid(grid: list) -> str:
+    return '\n'.join(' '.join(map( str, row)) for row in grid)
 
 size = int(input())
-bomb_pos = [tuple(map(int, input().strip("()").split(", "))) for _ in range(int(input()))]
-matrix = [['-' for j in range(size)] for i in range(size)]
+bombs_count = int(input())
+bombs_x_y = set(tuple(map(int, re.findall(r"\d+", input()))) for _ in range(bombs_count))
 
-movement = {
-    'up': lambda x, y: (x - 1, y),
-    'down': lambda x, y: (x + 1, y),
-    'left': lambda x, y: (x, y - 1),
-    'right': lambda x, y: (x, y + 1),
-    'up_left': lambda x, y: (x - 1, y - 1),
-    'up_right': lambda x, y: (x - 1, y + 1),
-    'down_left': lambda x, y: (x + 1, y - 1),
-    'down_right': lambda x, y: (x + 1, y + 1)
-}
+matrix = []
+for r in range(size):
+    matrix.append([count_bombs(r, c, bombs_x_y) if (r, c) not in bombs_x_y else "*" for c in range(size)])
 
-for i in range(size):
-    for j in range(size):
-        near_bombs = 0
-        if (i, j) in bomb_pos:
-            matrix[i][j] = '*'
-            continue
-        for direction in movement:
-            p_x, p_y = movement[direction](i, j)
-            near_bombs += mine_check(p_x, p_y)
-
-        matrix[i][j] = str(near_bombs)
-
-for i in matrix:
-    print(*i, sep=' ')
+print(format_grid(matrix))
