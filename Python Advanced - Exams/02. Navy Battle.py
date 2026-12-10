@@ -1,39 +1,36 @@
+DELTAS = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
+
+
+def step(row: int, col: int, direction: str) -> tuple[int, int]:
+    dx, dy = DELTAS[direction]
+    return row + dx, col + dy
+
+
 size = int(input())
-matrix = [[j for j in list(input())] for i in range(size)]
+matrix = [list(input()) for _ in range(size)]
 
-movement = {
-    'up': lambda x, y: (x - 1, y),
-    'down': lambda x, y: (x + 1, y),
-    'left': lambda x, y: (x, y - 1),
-    'right': lambda x, y: (x, y + 1)
-}
+sub_x, sub_y = next((i, j) for i in range(size) for j in range(size) if matrix[i][j] == "S")
+mine_hits: int = 0
+cruisers_destroyed: int = 0
 
-sub_x, sub_y = next([i, j] for i in range(size) for j in range(size) if matrix[i][j] == 'S')
-hits = 0
-cruisers = 3
+while mine_hits < 3 and cruisers_destroyed < 3:
+    command: str = input()
+    next_x, next_y = step(sub_x, sub_y, command)
+    cell: str = matrix[next_x][next_y]
+    if cell == "*":
+        mine_hits += 1
+    elif cell == "C":
+        cruisers_destroyed += 1
 
-command = input()
+    matrix[sub_x][sub_y] = "-"
+    sub_x, sub_y = next_x, next_y
+    matrix[sub_x][sub_y] = "S"
 
-while True:
-    matrix[sub_x][sub_y] = '-'
-    p_x, p_y = movement[command](sub_x, sub_y)
-    if matrix[p_x][p_y] == 'C':
-        cruisers -= 1
-    elif matrix[p_x][p_y] == '*':
-        hits += 1
+output = []
+if cruisers_destroyed == 3:
+    output = ["Mission accomplished, U-9 has destroyed all battle cruisers of the enemy!"]
+elif mine_hits == 3:
+    output = [f"Mission failed, U-9 disappeared! Last known coordinates [{sub_x}, {sub_y}]!"]
 
-    sub_x, sub_y = p_x, p_y
-    matrix[p_x][p_y] = 'S'
-
-    if not cruisers:
-        print("Mission accomplished, U-9 has destroyed all battle cruisers of the enemy!")
-        break
-
-    if hits == 3:
-        print(f"Mission failed, U-9 disappeared! Last known coordinates [{p_x}, {p_y}]!")
-        break
-
-    command = input()
-
-for i in matrix:
-    print(*i, sep='')
+output.extend([f"{''.join(row)}" for row in matrix])
+print('\n'.join(output))
