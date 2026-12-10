@@ -17,7 +17,7 @@ matrix = [list(input().split()) for _ in range(rows)]
 player_x, player_y = next((i, j) for i in range(rows) for j in range(cols) if matrix[i][j] == "Y")
 collected = {"D": 0, "G": 0, "C": 0}
 symbol_mapping = {"D": "Christmas decorations", "G": "Gifts", "C": "Cookies"}
-starting_items = sum(cell in collected for row in matrix for cell in row)
+remaining_items = sum(cell in collected for row in matrix for cell in row)
 is_christmas = False
 
 while not is_christmas:
@@ -32,10 +32,11 @@ while not is_christmas:
         next_cell = matrix[next_x][next_y]
         if next_cell in collected:
             collected[next_cell] += 1
+            remaining_items -= 1
 
         matrix[player_x][player_y] = "x"
         player_x, player_y = next_x, next_y
-        if starting_items == sum(collected.values()):
+        if remaining_items == 0:
             is_christmas = True
             break
 
