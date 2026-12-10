@@ -1,51 +1,53 @@
-rows, cols = list(map(int, input().split(", ")))
-matrix = [[j for j in input().split()] for i in range(rows)]
+DELTAS = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
 
-movement = {
-    'up': lambda x, y: ((x - 1) % rows, y),
-    'down': lambda x, y: ((x + 1) % rows, y),
-    'left': lambda x, y: (x, (y - 1) % cols),
-    'right': lambda x, y: (x, (1 + y) % cols)
-}
 
-items = [matrix[i][j] for i in range(rows) for j in range(cols) if matrix[i][j] not in ['.', 'Y']]
-santa_x, santa_y = next([i, j] for i in range(rows) for j in range(cols) if matrix[i][j] == 'Y')
-decorations = 0
-gifts = 0
-cookies = 0
+def step(row: int, col: int, direction: str, size_x:int, size_y: int) -> tuple[int, int]:
+    dx, dy = DELTAS[direction]
+    return (row + dx) % size_x, (col + dy) % size_y
+
+
+def format_grid_rows(grid: list[list[str]]) -> list:
+    res = [f"{' '.join(row)}" for row in grid]
+    return res
+
+
+rows, cols = map(int, input().split(", "))
+matrix = [list(input().split()) for _ in range(rows)]
+
+player_x, player_y = next((i, j) for i in range(rows) for j in range(cols) if matrix[i][j] == "Y")
+collected = {"D": 0, "G": 0, "C": 0}
+symbol_mapping = {"D": "Christmas decorations", "G": "Gifts", "C": "Cookies"}
+starting_items = sum(cell in collected for row in matrix for cell in row)
 is_christmas = False
 
-command = input()
-
-while command != 'End':
-    command = command.split("-")
-    direction, step = command[0], int(command[1])
-
-    for i in range(step):
-        matrix[santa_x][santa_y] = "x"
-        santa_x, santa_y = movement[direction](santa_x, santa_y)
-        if matrix[santa_x][santa_y] == "D":
-            decorations += 1
-        elif matrix[santa_x][santa_y] == "G":
-            gifts += 1
-        elif matrix[santa_x][santa_y] == "C":
-            cookies += 1
-
-        matrix[santa_x][santa_y] = "Y"
-        if cookies + decorations + gifts == len(items):
-            print("Merry Christmas!")
-            is_christmas = True
-            break
-        # print([santa_x, santa_y], *matrix, sep='\n')
-    if is_christmas:
+while not is_christmas:
+    command = input()
+    if command == "End":
         break
 
-    command = input()
+    move, steps = command.split("-")
+    steps = int(steps)
+    for i in range(steps):
+        next_x, next_y = step(player_x, player_y, move, rows, cols)
+        next_cell = matrix[next_x][next_y]
+        if next_cell in collected:
+            collected[next_cell] += 1
 
-print(f"You've collected:")
-print(f"- {decorations} Christmas decorations")
-print(f"- {gifts} Gifts")
-print(f"- {cookies} Cookies")
+        matrix[player_x][player_y] = "x"
+        player_x, player_y = next_x, next_y
+        if starting_items == sum(collected.values()):
+            is_christmas = True
+            break
 
-for i in matrix:
-    print(*i, sep=' ')
+    matrix[player_x][player_y] = "Y"
+    print('\n'.join(format_grid_rows(matrix)))
+
+
+output = ["You've collected:"]
+if is_christmas:
+    output = ["Merry Christmas!"] + output
+
+output.extend([f"- {quantity} {symbol_mapping[item]}" for item, quantity in collected.items()])
+output.extend(format_grid_rows(matrix))
+
+print("\n".join(output))
